@@ -1,0 +1,130 @@
+<main class="flex h-screen w-full bg-gray-900 text-gray-200 font-sans">
+  <!-- CONTROLS PANEL -->
+  <aside class="w-[380px] h-full bg-gray-800/50 backdrop-blur-sm border-r border-gray-700 p-6 flex flex-col space-y-6 overflow-y-auto">
+    <div class="flex flex-col space-y-2">
+      <h1 class="text-2xl font-bold text-white">Photo Grid Creator</h1>
+      <p class="text-sm text-gray-400">Customize your 3D photo collage and export it as a high-quality image.</p>
+    </div>
+
+    <div class="border-t border-gray-700"></div>
+
+    <!-- Image Upload -->
+    <div>
+      <label for="file-upload" class="block text-sm font-medium text-gray-300 mb-2">Upload Images</label>
+      <input id="file-upload" type="file" multiple accept="image/*" (change)="onFileChange($event)" class="block w-full text-sm text-gray-400
+        file:mr-4 file:py-2 file:px-4
+        file:rounded-md file:border-0
+        file:text-sm file:font-semibold
+        file:bg-indigo-600 file:text-white
+        hover:file:bg-indigo-700
+        file:cursor-pointer transition-colors duration-200">
+      <p class="text-xs text-gray-500 mt-1">Select multiple images. If none are selected, placeholders will be used.</p>
+    </div>
+
+    <!-- Rotation Controls -->
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold text-white">3D Rotation</h3>
+      <div class="flex flex-col space-y-2">
+        <div class="flex justify-between items-center">
+          <label for="rot-x" class="text-sm font-medium text-gray-300">Rotate X</label>
+          <span class="text-sm font-mono bg-gray-700 px-2 py-0.5 rounded">{{ rotationX() }}°</span>
+        </div>
+        <input id="rot-x" type="range" min="-90" max="90" [value]="rotationX()" (input)="updateRotationX($event)">
+      </div>
+      <div class="flex flex-col space-y-2">
+        <div class="flex justify-between items-center">
+          <label for="rot-y" class="text-sm font-medium text-gray-300">Rotate Y</label>
+          <span class="text-sm font-mono bg-gray-700 px-2 py-0.5 rounded">{{ rotationY() }}°</span>
+        </div>
+        <input id="rot-y" type="range" min="-90" max="90" [value]="rotationY()" (input)="updateRotationY($event)">
+      </div>
+      <div class="flex flex-col space-y-2">
+        <div class="flex justify-between items-center">
+          <label for="rot-z" class="text-sm font-medium text-gray-300">Rotate Z</label>
+          <span class="text-sm font-mono bg-gray-700 px-2 py-0.5 rounded">{{ rotationZ() }}°</span>
+        </div>
+        <input id="rot-z" type="range" min="-90" max="90" [value]="rotationZ()" (input)="updateRotationZ($event)">
+      </div>
+    </div>
+
+    <div class="border-t border-gray-700"></div>
+
+    <!-- Style Controls -->
+    <div class="space-y-4">
+      <h3 class="text-lg font-semibold text-white">Grid Styling</h3>
+      <div class="flex flex-col space-y-2">
+        <div class="flex justify-between items-center">
+          <label for="img-size" class="text-sm font-medium text-gray-300">Image Size</label>
+          <span class="text-sm font-mono bg-gray-700 px-2 py-0.5 rounded">{{ imageSize() }}px</span>
+        </div>
+        <input id="img-size" type="range" min="50" max="300" [value]="imageSize()" (input)="updateImageSize($event)">
+      </div>
+      <div class="flex flex-col space-y-2">
+        <div class="flex justify-between items-center">
+          <label for="gap-x" class="text-sm font-medium text-gray-300">Horizontal Gap (X)</label>
+          <span class="text-sm font-mono bg-gray-700 px-2 py-0.5 rounded">{{ gapX() }}px</span>
+        </div>
+        <input id="gap-x" type="range" min="-50" max="50" [value]="gapX()" (input)="updateGapX($event)">
+      </div>
+       <div class="flex flex-col space-y-2">
+        <div class="flex justify-between items-center">
+          <label for="gap-y" class="text-sm font-medium text-gray-300">Vertical Gap (Y)</label>
+          <span class="text-sm font-mono bg-gray-700 px-2 py-0.5 rounded">{{ gapY() }}px</span>
+        </div>
+        <input id="gap-y" type="range" min="-50" max="50" [value]="gapY()" (input)="updateGapY($event)">
+      </div>
+      <div class="flex items-center justify-between">
+        <label class="text-sm font-medium text-gray-300">Aspect Ratio</label>
+        <button (click)="toggleAspectRatio()" class="px-4 py-2 text-sm font-semibold rounded-md bg-gray-700 hover:bg-gray-600 transition-colors">
+          {{ aspectRatio() === '9/16' ? 'Portrait (9:16)' : 'Landscape (16:9)' }}
+        </button>
+      </div>
+       <div class="flex items-center justify-between">
+        <label for="bg-color" class="text-sm font-medium text-gray-300">Background Color</label>
+        <input id="bg-color" type="color" [value]="backgroundColor()" (input)="updateBackgroundColor($event)" class="p-1 h-10 w-16 block bg-gray-700 border border-gray-600 cursor-pointer rounded-lg">
+      </div>
+    </div>
+
+    <div class="border-t border-gray-700"></div>
+
+    <div class="flex-grow flex flex-col justify-end space-y-3">
+       <button (click)="resetControls()" class="w-full py-2.5 px-5 text-sm font-medium text-gray-300 focus:outline-none bg-gray-700 rounded-lg border border-gray-600 hover:bg-gray-600 hover:text-white focus:z-10 focus:ring-4 focus:ring-gray-500 transition-colors duration-200">
+        Reset to Defaults
+      </button>
+      <button (click)="saveGrid()" [disabled]="isSaving()" 
+              [class.cursor-not-allowed]="isSaving()"
+              [class.opacity-50]="isSaving()"
+              class="w-full text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:outline-none focus:ring-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors duration-200 flex items-center justify-center">
+        @if (isSaving()) {
+          <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Saving...
+        } @else {
+          Save as PNG
+        }
+      </button>
+    </div>
+  </aside>
+
+  <!-- PREVIEW AREA -->
+  <div class="flex-1 h-full flex items-center justify-center overflow-hidden" [style.background-color]="backgroundColor()">
+    <div #photoGrid id="grid-container" [style.transform]="gridTransform()">
+      <div class="flex flex-col">
+        @for (row of imageRows(); track $index; let isLastRow = $last) {
+          <div class="flex" [style.margin-bottom.px]="isLastRow ? 0 : gapY()">
+            @for (imageUrl of row; track $index; let isLastInRow = $last) {
+              <div class="rounded-lg overflow-hidden shadow-lg transition-all duration-300 ease-in-out" 
+                   [style.width.px]="imageSize()" 
+                   [style.aspectRatio]="aspectRatio()"
+                   [style.margin-right.px]="isLastInRow ? 0 : gapX()">
+                <img [src]="imageUrl" alt="User uploaded image" class="w-full h-full object-cover">
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</main>

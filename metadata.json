@@ -1,0 +1,5 @@
+{
+  "name": "Photo Grid Collage Creator",
+  "description": "An application to create stunning, customizable 3D photo grid collages. Adjust rotation, image size, aspect ratio, and background color, then save your creation in high quality.",
+  "requestFramePermissions": []
+}
